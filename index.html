@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AVALANȘA — Mecanica unui versant instabil</title>
+<meta name="description" content="Proiect interactiv: cum se formează avalanșele, tipuri de avalanșe, istorie, prevenție și exerciții interactive. Elaborat de Mîțu Andrei, clasa a X-a „U”.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+<style>
+/* ============ BASE ============ */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#070d1a; --bg2:#0b1424;
+  --panel:#101d33; --panel2:#15263f;
+  --line:rgba(148,197,255,.16);
+  --ice:#8ec9f0; --ice2:#38bdf8;
+  --snow:#f4f8ff; --muted:#9fb4d4;
+  --ok:#34d399; --warn:#facc15; --danger:#f87171; --deep:#fb923c;
+  --r:18px;
+  --head:"Sora",sans-serif; --body:"Inter",sans-serif; --mono:"JetBrains Mono",monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--snow);font-family:var(--body);line-height:1.65;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(900px 500px at 85% -5%, rgba(56,189,248,.10), transparent 60%),
+  radial-gradient(700px 500px at -10% 30%, rgba(59,130,246,.08), transparent 60%),
+  radial-gradient(800px 600px at 70% 110%, rgba(14,165,233,.07), transparent 60%),
+  var(--bg);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background-image:repeating-radial-gradient(circle at 120% 120%, transparent 0 46px, rgba(148,197,255,.05) 46px 47px);}
+::selection{background:rgba(56,189,248,.35)}
+a{color:var(--ice)}
+h1,h2,h3,h4{font-family:var(--head);line-height:1.15}
+img,svg{max-width:100%;display:block}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ice2);outline-offset:3px;border-radius:6px}
+
+/* ============ NAV ============ */
+.progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:100;background:rgba(255,255,255,.05)}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#818cf8,#f87171);transition:width .1s linear}
+.topbar{position:fixed;top:3px;left:0;right:0;z-index:90;backdrop-filter:blur(14px);background:rgba(7,13,26,.72);border-bottom:1px solid var(--line)}
+.topbar .wrap{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:10px 22px}
+.brand{font-family:var(--head);font-weight:800;letter-spacing:.12em;font-size:.95rem;color:var(--snow);white-space:nowrap;text-decoration:none}
+.brand b{color:var(--ice2)}
+.navlinks{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{flex:0 0 auto;text-decoration:none;color:var(--muted);font-size:.8rem;font-weight:600;padding:7px 12px;border-radius:99px;border:1px solid transparent;transition:.25s}
+.navlinks a:hover{color:var(--snow);border-color:var(--line)}
+.navlinks a.active{color:#06121f;background:linear-gradient(135deg,#7dd3fc,#38bdf8);border-color:transparent}
+
+/* ============ SECTIONS ============ */
+section{max-width:1140px;margin:0 auto;padding:110px 24px 40px;position:relative;scroll-margin-top:80px}
+.page-head{display:flex;align-items:flex-end;gap:20px;margin-bottom:34px}
+.page-no{font-family:var(--head);font-weight:800;font-size:92px;line-height:.85;color:transparent;-webkit-text-stroke:1.5px rgba(148,197,255,.35);user-select:none}
+.kicker{font-family:var(--mono);font-size:.72rem;letter-spacing:.35em;color:var(--ice2);text-transform:uppercase;margin-bottom:8px}
+h2{font-size:clamp(1.7rem,3.4vw,2.6rem);font-weight:800}
+.grad{background:linear-gradient(90deg,#e8f5ff,#7dd3fc 60%,#a5b4fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);font-size:1.05rem;max-width:62ch}
+.lead b, p b{color:var(--snow)}
+.card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:var(--r);padding:26px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.chip{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.75rem;font-weight:700;color:var(--ice);border:1px solid var(--line);border-radius:99px;padding:6px 14px;background:rgba(56,189,248,.07)}
+.note{font-size:.8rem;color:var(--muted);border-left:3px solid var(--ice2);padding:6px 14px;background:rgba(56,189,248,.06);border-radius:0 10px 10px 0;margin-top:16px}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+.figcap{font-family:var(--mono);font-size:.7rem;color:var(--muted);text-align:center;margin-top:10px;letter-spacing:.08em}
+
+/* ============ HERO ============ */
+#intro{min-height:100vh;max-width:none;padding:0;display:flex;align-items:center;overflow:hidden;position:relative}
+.hero-inner{position:relative;z-index:3;max-width:1140px;margin:0 auto;padding:120px 24px 80px;width:100%}
+.hero-art{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+#snowfx{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.hero-title{font-size:clamp(3rem,8vw,6.2rem);font-weight:800;letter-spacing:.02em;
+  text-shadow:0 8px 40px rgba(0,0,0,.55)}
+.hero-title span{background:linear-gradient(100deg,#ffffff 20%,#9ad9ff 55%,#f0f9ff 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-sub{font-family:var(--head);font-weight:600;color:var(--ice);letter-spacing:.28em;font-size:clamp(.8rem,2vw,1.05rem);text-transform:uppercase;margin:6px 0 22px}
+.hero-lead{color:#cfe0f5;max-width:58ch;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.author-badge{display:inline-flex;align-items:center;gap:10px;margin:22px 0 26px;padding:10px 18px;border:1.5px dashed rgba(148,197,255,.5);border-radius:14px;background:rgba(7,13,26,.55);font-family:var(--mono);font-size:.85rem;color:#dbeafe}
+.author-badge b{color:#fff}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;text-decoration:none;border:none;border-radius:14px;padding:14px 24px;font-weight:700;font-size:.95rem;transition:.25s}
+.btn-main{background:linear-gradient(135deg,#38bdf8,#6366f1);color:#04101d;box-shadow:0 10px 30px rgba(56,189,248,.35)}
+.btn-main:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(56,189,248,.45)}
+.btn-ghost{background:rgba(255,255,255,.07);color:var(--snow);border:1px solid var(--line)}
+.btn-ghost:hover{background:rgba(255,255,255,.14);transform:translateY(-3px)}
+.hero-stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+.scroll-hint{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:3;color:var(--muted);font-size:1.4rem;animation:bob 1.8s ease-in-out infinite;text-decoration:none}
+@keyframes bob{50%{transform:translateX(-50%) translateY(10px)}}
+
+/* ============ SECT. 2 — ZONES ============ */
+.zone-svg .zone path{cursor:pointer;transition:.3s}
+.zone-svg .zone{cursor:pointer}
+.zone-svg .zone:hover path.zf{filter:brightness(1.5)}
+.zone-svg .zone.active path.zf{fill-opacity:.32}
+.zone-svg .zone.active path.zs{stroke-width:5;filter:drop-shadow(0 0 8px rgba(255,255,255,.35))}
+#zoneInfo .ztitle{font-family:var(--head);font-size:1.25rem;font-weight:700;margin:10px 0 8px}
+#zoneInfo p{color:var(--muted);min-height:110px}
+.flowline{stroke-dasharray:10 12;animation:flow 2.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-44}}
+
+/* ============ SECT. 3 — STRATIGRAPHY ============ */
+.profile-wrap{position:relative}
+.profile{position:relative;height:300px;display:flex;flex-direction:column;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.layer{padding:14px 18px;display:flex;justify-content:space-between;gap:10px;align-items:center;cursor:pointer;transition:.25s;border-bottom:1px solid rgba(0,0,0,.25)}
+.layer:last-child{border-bottom:none}
+.layer:hover{filter:brightness(1.18)}
+.l-name{font-weight:700;font-size:.95rem}
+.l-meta{font-family:var(--mono);font-size:.72rem;color:var(--muted);text-align:right}
+.l-top{background:linear-gradient(180deg,#eaf4ff,#c3dbf5);color:#132a44;flex:0 0 24%;transition:transform 1.3s ease,opacity 1.3s ease}
+.l-top .l-meta{color:#3c5a7d}
+.l-slab{background:#2a2534 repeating-radial-gradient(circle at 6px 6px, rgba(255,255,255,.13) 0 1.6px, transparent 1.6px 7px);flex:0 0 12%;animation:slabpulse 1.6s ease-in-out infinite}
+@keyframes slabpulse{50%{box-shadow:inset 0 0 0 3px rgba(250,204,21,.55)}}
+.l-old{background:linear-gradient(180deg,#27405f,#1d3450);flex:0 0 32%}
+.l-base{background:linear-gradient(180deg,#16283f,#101d31);flex:0 0 32%}
+.fracture{position:absolute;left:0;right:0;top:24%;height:3px;z-index:2;opacity:0;transition:opacity .5s .4s;background:repeating-linear-gradient(100deg,var(--danger) 0 14px,transparent 14px 22px)}
+.rupt .fracture{opacity:1}
+.rupt .l-top{transform:translateX(110%) rotate(5deg);opacity:.15}
+#ruptMsg{display:none;margin-top:16px}
+.rupt #ruptMsg{display:block}
+#profInfo{font-size:.95rem;color:var(--muted);min-height:150px;margin-top:16px}
+#profInfo .pt{font-family:var(--head);font-weight:700;color:var(--snow);font-size:1.05rem;display:block;margin-bottom:8px}
+
+/* slope slider */
+.slope-box{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:12px;border-radius:99px;outline:none;
+  background:linear-gradient(90deg,#22c55e 0 22%,#facc15 22% 33%,#ef4444 33% 67%,#fb923c 67% 100%);border:1px solid rgba(255,255,255,.2)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:4px solid #38bdf8;box-shadow:0 4px 14px rgba(0,0,0,.5);cursor:grab}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:4px solid #38bdf8;cursor:grab}
+#slopeVal{font-family:var(--head);font-size:2.6rem;font-weight:800}
+#slopeRisk{font-family:var(--mono);font-weight:700;font-size:.8rem;padding:6px 14px;border-radius:99px;display:inline-block;margin:6px 0}
+#slopeMsg{color:var(--muted);font-size:.9rem;min-height:66px}
+
+/* ============ SECT. 4 — TYPES ============ */
+.type-card{position:relative;overflow:hidden;transition:.3s}
+.type-card:hover{transform:translateY(-6px);border-color:rgba(125,211,252,.45);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.type-card .ticon{width:58px;height:58px;margin-bottom:14px}
+.type-card h3{font-size:1.1rem;margin-bottom:8px}
+.type-card p{color:var(--muted);font-size:.9rem}
+.tbadge{position:absolute;top:16px;right:16px;font-family:var(--mono);font-size:.68rem;font-weight:700;padding:4px 10px;border-radius:99px;letter-spacing:.05em}
+
+/* ============ SECT. 5 — QUIZ ============ */
+.quiz-shell{position:relative;border:1.5px solid rgba(125,211,252,.35);border-radius:22px;padding:34px;background:
+  linear-gradient(180deg,rgba(16,29,51,.9),rgba(13,23,40,.95))}
+.quiz-shell::before{content:"SALVAMONT EXAM · FIELD ORDER nr. 07";position:absolute;top:-14px;left:34px;background:linear-gradient(135deg,#38bdf8,#6366f1);color:#04101d;font-family:var(--mono);font-weight:700;font-size:.72rem;letter-spacing:.2em;padding:6px 16px;border-radius:99px}
+.qbar{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:14px 0 6px}
+.qbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#34d399,#38bdf8);transition:width .5s}
+.qcount{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.qcard{margin-top:26px}
+.qhead{display:flex;gap:16px;align-items:baseline;margin-bottom:14px}
+.qnum{font-family:var(--head);font-weight:800;font-size:1.9rem;color:transparent;-webkit-text-stroke:1.2px rgba(148,197,255,.5)}
+.qhead p{font-weight:600;font-size:1.02rem}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:12px;padding:13px 16px;color:var(--snow);font-size:.94rem;display:flex;gap:12px;align-items:center;transition:.2s}
+.opt::before{content:attr(data-letter);font-family:var(--mono);font-weight:700;color:var(--ice2);border:1px solid rgba(125,211,252,.4);border-radius:8px;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.opt:hover:not(:disabled){background:rgba(125,211,252,.12);transform:translateX(4px)}
+.opt:disabled{cursor:default;opacity:.55}
+.opt.correct{background:rgba(52,211,153,.16)!important;border-color:var(--ok)!important;opacity:1!important}
+.opt.correct::before{content:"✓";color:var(--ok);border-color:var(--ok)}
+.opt.wrong{background:rgba(248,113,113,.14)!important;border-color:var(--danger)!important;opacity:1!important;animation:shake .45s}
+.opt.wrong::before{content:"✕";color:var(--danger);border-color:var(--danger)}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.qwhy{display:none;margin-top:12px;font-size:.86rem;color:#cde3fb;border-left:3px solid var(--ice2);padding:8px 14px;background:rgba(56,189,248,.07);border-radius:0 10px 10px 0}
+.qwhy.show{display:block}
+#quizResult{display:none;margin-top:30px;text-align:center;position:relative;border:1.5px dashed rgba(125,211,252,.5);border-radius:18px;padding:34px 22px;background:rgba(56,189,248,.06)}
+#quizResult.show{display:block}
+.stamp{position:absolute;top:-18px;right:24px;transform:rotate(10deg);font-family:var(--mono);font-weight:700;font-size:.62rem;letter-spacing:.18em;color:var(--ok);border:2.5px solid var(--ok);border-radius:50%;width:84px;height:84px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;background:rgba(7,13,26,.8)}
+#quizGrade{font-family:var(--head);font-size:1.7rem;font-weight:800;margin:8px 0}
+#quizScore{font-family:var(--mono);color:var(--ice)}
+#quizQuote{color:var(--muted);max-width:52ch;margin:10px auto 18px;font-size:.95rem}
+
+/* ============ SECT. 6 — HISTORY ============ */
+.hist{position:relative;padding-left:26px;border-left:2px solid rgba(125,211,252,.3)}
+.hist-card{position:relative;margin-bottom:26px}
+.hist-card::before{content:"";position:absolute;left:-35px;top:30px;width:14px;height:14px;border-radius:50%;background:var(--ice2);box-shadow:0 0 0 5px rgba(56,189,248,.18)}
+.hyear{font-family:var(--head);font-weight:800;font-size:2rem;color:transparent;-webkit-text-stroke:1.3px rgba(148,197,255,.55)}
+.hist-card p{color:var(--muted);font-size:.95rem;margin-top:6px}
+.hist-map{display:flex;align-items:center;gap:14px;margin-top:14px;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.hist-map svg{flex:0 0 auto}
+
+/* ============ SECT. 7 — PREVENTION ============ */
+.scale-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.lvl{border:1px solid var(--line);border-radius:14px;padding:16px 10px;text-align:center;background:rgba(255,255,255,.03);transition:.25s;position:relative;color:var(--snow)}
+.lvl b{font-family:var(--head);font-size:2rem;font-weight:800;display:block}
+.lvl small{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;color:var(--muted);display:block;margin-top:4px}
+.lvl:hover{transform:translateY(-4px)}
+.lvl.active{background:rgba(255,255,255,.1);border-color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.lvl .hot{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-size:.6rem;background:var(--danger);color:#fff;font-family:var(--mono);font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap;display:none}
+.lvl.hot .hot{display:block}
+#scalePanel{margin-top:20px}
+#scalePanel .st{font-family:var(--head);font-weight:700;font-size:1.2rem;margin-bottom:6px}
+#scalePanel p{color:var(--muted)}
+.rule{display:flex;gap:14px;align-items:flex-start}
+.rule .rn{flex:0 0 auto;min-width:34px;height:34px;padding:0 6px;border-radius:10px;background:rgba(52,211,153,.15);border:1px solid rgba(52,211,153,.4);color:var(--ok);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.8rem}
+.rule p{font-size:.92rem;color:var(--muted)}
+.sbar{height:34px;border-radius:10px;overflow:hidden;display:flex;border:1px solid var(--line)}
+.sbar div{height:100%}
+.sg{width:25%;background:linear-gradient(180deg,#34d399,#15803d)}
+.sa{width:35%;background:linear-gradient(180deg,#facc15,#b45309)}
+.sr{width:40%;background:linear-gradient(180deg,#f87171,#7f1d1d)}
+.slabels{display:flex;font-family:var(--mono);font-size:.68rem;color:var(--muted);margin-top:6px}
+.slabels span:nth-child(1){width:25%}
+.slabels span:nth-child(2){width:35%}
+.slabels span:nth-child(3){width:40%}
+.smark{font-family:var(--mono);font-size:.72rem;color:var(--ok);margin-top:8px;animation:slabpulse 1.8s infinite;border-radius:8px}
+
+/* ============ SECT. 8 — GAMES ============ */
+.game-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.game-tag{font-family:var(--mono);font-size:.68rem;letter-spacing:.25em;color:#04101d;background:linear-gradient(135deg,#facc15,#fb923c);padding:6px 14px;border-radius:99px;font-weight:700}
+.mini-btn{background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--snow);border-radius:10px;padding:9px 16px;font-size:.82rem;font-weight:600;transition:.2s}
+.mini-btn:hover{background:rgba(125,211,252,.15);transform:translateY(-2px)}
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.m-card{width:100%;text-align:left;background:rgba(255,255,255,.05);border:1.5px solid var(--line);border-radius:13px;padding:15px 16px;color:var(--snow);font-size:.9rem;transition:.2s;position:relative}
+.m-card:hover:not(.locked){border-color:rgba(125,211,252,.5);transform:translateY(-2px)}
+.m-card.sel{border-color:var(--ice2);background:rgba(56,189,248,.15)}
+.m-card.locked{border-color:var(--ok);background:rgba(52,211,153,.13);cursor:default;opacity:.9}
+.m-card .mtag{position:absolute;top:-10px;right:12px;font-family:var(--mono);font-size:.66rem;font-weight:700;background:var(--ok);color:#04101d;border-radius:99px;padding:2px 10px;display:none}
+.m-card.locked .mtag{display:block}
+.m-card.bad{animation:shake .45s;border-color:var(--danger);background:rgba(248,113,113,.12)}
+.m-letter{font-family:var(--mono);color:var(--ice2);font-weight:700;margin-right:8px}
+#orderList{list-style:none;display:grid;gap:12px}
+.o-item{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.05);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;cursor:grab;transition:border-color .2s}
+.o-item.dragging{opacity:.4;border-style:dashed;border-color:var(--ice2)}
+.o-item .handle{color:var(--muted);font-size:1.1rem;letter-spacing:2px}
+.o-item .otext{flex:1;font-size:.94rem}
+.o-item .arrs{display:flex;gap:6px}
+.o-item .arrs button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--snow);font-size:.8rem}
+.o-item .arrs button:hover{background:rgba(125,211,252,.2)}
+.o-item.okpos{border-color:var(--ok);background:rgba(52,211,153,.1)}
+.o-item.nopos{border-color:var(--danger)}
+#orderMsg,#matchMsg{margin-top:16px;font-size:.92rem;min-height:28px}
+.game-done{color:var(--ok);font-weight:700}
+
+/* ============ SECT. 9 — WORKSHOP ============ */
+.workshop{display:grid;grid-template-columns:1fr 340px;gap:26px;align-items:start}
+.field{margin-bottom:16px}
+.field label{font-family:var(--mono);font-size:.7rem;letter-spacing:.15em;color:var(--ice);display:block;margin-bottom:8px}
+.field input[type=text]{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;color:var(--snow);padding:13px 16px;font-size:.95rem;font-family:inherit}
+.field input[type=text]:focus{border-color:var(--ice2);outline:none}
+.theme-btn{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--snow);border-radius:12px;padding:10px 14px;font-size:.82rem;font-weight:600;margin:0 8px 8px 0;transition:.2s}
+.theme-btn.active{border-color:var(--ice2);background:rgba(56,189,248,.15)}
+.prompt-box{background:rgba(2,8,18,.7);border:1px dashed rgba(125,211,252,.4);border-radius:14px;padding:18px;font-size:.86rem;color:#c9def7;position:relative;margin-top:20px}
+#poster{aspect-ratio:3/4;border-radius:16px;padding:26px;display:flex;flex-direction:column;align-items:center;text-align:center;border:1px solid rgba(255,255,255,.2);box-shadow:0 24px 60px rgba(0,0,0,.5);position:relative;overflow:hidden;transition:.4s}
+#poster::before{content:"";position:absolute;inset:0;opacity:.5;background:
+  linear-gradient(160deg,transparent 55%,rgba(255,255,255,.14) 55.5% 56%,transparent 56.5%),
+  linear-gradient(160deg,transparent 75%,rgba(255,255,255,.10) 75.5% 75.7%,transparent 76%);pointer-events:none}
+#poster[data-theme="ice"]{background:linear-gradient(170deg,#0c2d52,#071a33 60%,#03101f)}
+#poster[data-theme="sunrise"]{background:linear-gradient(170deg,#7c2d12,#1c1917 65%,#0c0a09)}
+#poster[data-theme="mono"]{background:linear-gradient(170deg,#1c1917,#0a0a0a);color:#fff}
+.pv-warn{font-family:var(--mono);font-size:.6rem;letter-spacing:.3em;color:var(--warn);border:1px solid var(--warn);border-radius:99px;padding:4px 12px;margin-bottom:14px}
+#poster[data-theme="mono"] .pv-warn{color:#fff;border-color:#fff}
+.pv-icon{width:74px;height:74px;margin-bottom:12px}
+#pvName{font-family:var(--mono);font-size:.7rem;letter-spacing:.28em;opacity:.75;margin-bottom:14px}
+#pvSlogan{font-family:var(--head);font-weight:800;font-size:1.25rem;line-height:1.25;margin-bottom:18px;color:#fff}
+.pv-rules{text-align:left;font-size:.78rem;line-height:2;color:rgba(255,255,255,.85)}
+.pv-rules b{color:var(--warn);margin-right:6px}
+#poster[data-theme="mono"] .pv-rules b{color:#fff}
+.pv-foot{margin-top:auto;font-family:var(--mono);font-size:.6rem;opacity:.6;letter-spacing:.1em}
+
+/* ============ SECT. 10 — CONCLUSIONS ============ */
+.final{position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--line);min-height:340px;display:flex;align-items:flex-end}
+.final svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.final-txt{position:relative;z-index:2;padding:44px;width:100%;background:linear-gradient(0deg,rgba(7,13,26,.92),transparent)}
+.final-txt h3{font-family:var(--head);font-size:clamp(1.5rem,3.5vw,2.4rem);font-weight:800;letter-spacing:.06em}
+
+/* ============ BIBLIOGRAPHY ============ */
+.biblio ol{list-style:none;counter-reset:b}
+.biblio li{counter-increment:b;position:relative;padding:12px 16px 12px 56px;border-bottom:1px dashed var(--line);font-size:.92rem;color:var(--muted)}
+.biblio li::before{content:counter(b,decimal-leading-zero);position:absolute;left:0;top:12px;font-family:var(--mono);color:var(--ice2);font-weight:700}
+.biblio i{color:#d7e6fa}
+.biblio .u{font-family:var(--mono);font-size:.78rem;color:var(--ice)}
+
+/* ============ FOOTER / TOAST ============ */
+footer{border-top:1px solid var(--line);margin-top:60px;padding:38px 24px;text-align:center;color:var(--muted);font-size:.85rem}
+footer b{color:var(--snow)}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(80px);background:linear-gradient(135deg,#38bdf8,#6366f1);color:#04101d;font-weight:700;padding:13px 26px;border-radius:99px;z-index:200;transition:.4s;box-shadow:0 14px 40px rgba(56,189,248,.4);opacity:0}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:940px){
+  .grid3,.grid4{grid-template-columns:1fr 1fr}
+  .workshop{grid-template-columns:1fr}
+  .match-grid{gap:12px}
+}
+@media(max-width:640px){
+  .grid2,.grid3,.grid4{grid-template-columns:1fr}
+  .page-no{font-size:60px}
+  .scale-row{grid-template-columns:repeat(5,1fr);gap:6px}
+  .lvl{padding:12px 4px}
+  .lvl b{font-size:1.4rem}
+  .lvl small{font-size:.5rem;letter-spacing:0}
+  section{padding:96px 18px 30px}
+  .hero-inner{padding-top:110px}
+  .match-grid{grid-template-columns:1fr}
+  .quiz-shell{padding:26px 18px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<div class="progress"><i id="pbar"></i></div>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#intro">❄ AVALAN<b>ȘA</b></a>
+    <nav class="navlinks" id="navlinks">
+      <a href="#intro" data-nav="intro">01 · Intro</a>
+      <a href="#anatomie" data-nav="anatomie">02 · Anatomie</a>
+      <a href="#formare" data-nav="formare">03 · Formare</a>
+      <a href="#tipuri" data-nav="tipuri">04 · Tipuri</a>
+      <a href="#test" data-nav="test">05 · Test</a>
+      <a href="#istorie" data-nav="istorie">06 · Istorie</a>
+      <a href="#preventie" data-nav="preventie">07 · Prevenție</a>
+      <a href="#exercitii" data-nav="exercitii">08 · Exerciții</a>
+      <a href="#atelier" data-nav="atelier">09 · Atelier</a>
+      <a href="#concluzii" data-nav="concluzii">10 · Concluzii</a>
+      <a href="#bibliografie" data-nav="bibliografie">📚 Bibliografie</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ================= 01 INTRO ================= -->
+<section id="intro" data-nav>
+  <svg class="hero-art" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="gSlope" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#1e3459"/><stop offset="1" stop-color="#0a1425"/>
+      </linearGradient>
+      <linearGradient id="gFar" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#142445"/><stop offset="1" stop-color="#0b1526"/>
+      </linearGradient>
+    </defs>
+    <path d="M0,520 L240,330 L480,450 L720,300 L960,420 L1200,320 L1440,430 L1440,800 L0,800 Z" fill="url(#gFar)"/>
+    <path d="M870,255 L1440,700 L1440,800 L500,800 L0,555 L420,430 Z" fill="url(#gSlope)"/>
+    <path d="M0,555 L420,430 L870,255 L1440,700" fill="none" stroke="rgba(190,227,255,.5)" stroke-width="2"/>
+    <ellipse cx="1120" cy="560" rx="180" ry="40" fill="rgba(244,250,255,.07)"/>
+    <ellipse cx="700" cy="640" rx="220" ry="34" fill="rgba(244,250,255,.05)"/>
+    <ellipse cx="980" cy="470" rx="140" ry="26" fill="rgba(244,250,255,.08)"/>
+    <g transform="translate(1180,520)">
+      <rect x="-4" y="34" width="8" height="30" fill="#3f2d1d"/>
+      <path d="M0,0 L34,34 L-34,34 Z" fill="#facc15" stroke="#0b1220" stroke-width="3"/>
+      <text x="0" y="29" text-anchor="middle" font-family="Sora,sans-serif" font-weight="800" font-size="26" fill="#7c2d12">!</text>
+    </g>
+  </svg>
+  <canvas id="snowfx" aria-hidden="true"></canvas>
+  <div class="hero-inner">
+    <p class="kicker">PROIECT ȘCOLAR INTERACTIV · GEOGRAFIE & FIZICA MUNTELUI</p>
+    <h1 class="hero-title"><span>AVALANȘA</span></h1>
+    <p class="hero-sub">Mecanica unui versant instabil</p>
+    <p class="hero-lead">Un strat de zăpadă, aparent liniștit, cedează într-o fracțiune de secundă și pune în mișcare mii de tone de masă înghețată. Nu este un accident întâmplător, ci rezultatul unor procese fizice precise — care pot fi <b>înțelese, urmărite și, în mare parte, prevăzute</b>. Această prezentare explică cum se formează avalanșa, ce tipuri există, ce a provocat în istorie și cum poate fi evitat riscul.</p>
+    <div class="author-badge">🖋 Elaborat de <b>Mîțu Andrei</b> · clasa a X-a „U”</div>
+    <div class="hero-cta">
+      <a class="btn btn-main" href="#anatomie">Începe expediția ↓</a>
+      <button class="btn btn-ghost" id="boomBtn">⛏️ Declanșează o avalanșă demo</button>
+    </div>
+    <div class="hero-stats">
+      <span class="chip">⚡ până la 200+ km/h</span>
+      <span class="chip">🧊 3 zone: declanșare · transport · depunere</span>
+      <span class="chip">🚨 5 trepte de risc</span>
+    </div>
+  </div>
+  <a class="scroll-hint" href="#anatomie" aria-label="Derulează în jos">▼</a>
+</section>
+
+<!-- ================= 02 ANATOMIE ================= -->
+<section id="anatomie" data-nav class="reveal">
+  <div class="page-head"><span class="page-no">02</span>
+    <div><p class="kicker">SECȚIUNE INFORMATIVĂ</p><h2>Definiție și <span class="grad">anatomia</span> unei avalanșe</h2></div>
+  </div>
+  <p class="lead" style="margin-bottom:30px">Avalanșa este o masă de zăpadă, gheață și, uneori, material stâncos, care se desprinde de pe un versant și se deplasează rapid la vale sub acțiunea gravitației. Viteza variază de la aproximativ <b>20 km/h</b> (zăpada umedă) până la <b>peste 200 km/h</b> (zăpada pulverulentă).</p>
+  <div class="card" style="padding:18px">
+    <svg class="zone-svg" viewBox="0 0 900 430" role="img" aria-label="Schema versantului cu cele trei zone ale avalanșei">
+      <path d="M0,430 L40,60 L200,120 L340,170 L470,240 L640,300 L760,345 L880,350 L900,358 L900,430 Z" fill="#13223c"/>
+      <g class="zone active" data-z="start">
+        <path class="zf" d="M40,60 L200,120 L340,170 L340,430 L40,430 Z" fill="#ef4444" fill-opacity=".16"/>
+        <path class="zs" d="M40,60 L200,120 L340,170" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/>
+        <polyline points="130,86 160,98 140,108 172,120" fill="none" stroke="#f87171" stroke-width="2.5" stroke-linecap="round"/>
+        <text x="100" y="235" font-family="Sora,sans-serif" font-weight="700" font-size="15" fill="#fca5a5">ZONA DE</text>
+        <text x="100" y="255" font-family="Sora,sans-serif" font-weight="700" font-size="15" fill="#fca5a5">DECLANȘARE</text>
+        <text x="100" y="275" font-family="JetBrains Mono,monospace" font-size="11" fill="#9fb4d4">30–45° · ruptura plăcii</text>
+      </g>
+      <g class="zone" data-z="track">
+        <path class="zf" d="M340,170 L470,240 L640,300 L640,430 L340,430 Z" fill="#fb923c" fill-opacity=".15"/>
+        <path class="zs" d="M340,170 L470,240 L640,300" fill="none" stroke="#fb923c" stroke-width="3.5" stroke-linecap="round"/>
+        <text x="400" y="330" font-family="Sora,sans-serif" font-weight="700" font-size="15" fill="#fdba74">ZONA DE</text>
+        <text x="400" y="350" font-family="Sora,sans-serif" font-weight="700" font-size="15" fill="#fdba74">TRANSPORT</text>
+        <text x="400" y="370" font-family="JetBrains Mono,monospace" font-size="11" fill="#9fb4d4">culoar de accelerare</text>
+      </g>
+      <g class="zone" data-z="runout">
+        <path class="zf" d="M640,300 L760,345 L880,350 L900,358 L900,430 L640,430 Z" fill="#34d399" fill-opacity=".15"/>
+        <path class="zs" d="M640,300 L760,345 L880,350" fill="none" stroke="#34d399" stroke-width="3.5" stroke-linecap="round"/>
+        <text x="690" y="395" font-family="Sora,sans-serif" font-weight="700" font-size="15" fill="#6ee7b7">ZONA DE DEPUNERE</text>
+        <text x="690" y="413" font-family="JetBrains Mono,monospace" font-size="11" fill="#9fb4d4">oprește & compactează</text>
+      </g>
+      <path class="flowline" d="M40,60 L200,120 L340,170 L470,240 L640,300 L760,345 L880,350" fill="none" stroke="rgba(244,250,255,.55)" stroke-width="2"/>
+      <g transform="translate(52,52)"><circle r="7" fill="#f4f8ff"/><text x="14" y="5" font-family="JetBrains Mono,monospace" font-size="11" fill="#9fb4d4">punct de pornire</text></g>
+    </svg>
+    <p class="figcap">◈ Schema interactivă — apasă pe fiecare zonă pentru detalii</p>
+  </div>
+  <div class="grid2" style="margin-top:24px;align-items:stretch">
+    <div class="card" id="zoneInfo">
+      <span class="chip" id="zoneChip">PUNCTUL ZERO</span>
+      <div class="ztitle" id="zoneTitle">Zona de declanșare</div>
+      <p id="zoneText">Aici stratul slab cedează și ruptura se propagă pe pantă — de regulă pe pante de 30–45°. În câteva secunde, placa de deasupra se desprinde în bloc coerent, de-a lungul unei linii de rupere vizibile ca o „spărtură” dreaptă în zăpadă.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:14px">Ce se întâmplă cu masa de zăpadă în drum? ⬇️</h3>
+      <p style="color:var(--muted);font-size:.95rem">Pe măsură ce coboară, avalanșa <b style="color:var(--snow)">se îngroașă și se mărește</b> — antrenează zăpadă proaspătă, blocuri, pietriș și chiar copaci, putând multiplica volumul inițial de zeci de ori. În fața unei avalanșe pulverulente se formează un <b style="color:var(--snow)">val de presiune</b> care poate doborî clădiri chiar înainte ca zăpada să le ajungă.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 03 FORMARE ================= -->
+<section id="formare" data-nav class="reveal">
+  <div class="page-head"><span class="page-no">03</span>
+    <div><p class="kicker">STRATIGRAFIE & FACTORI DE RISC</p><h2>Cum se formează: <span class="grad">stratigrafia zăpezii</span></h2></div>
+  </div>
+  <p class="lead" style="margin-bottom:30px">Zăpada nu se depune uniform. Fiecare ninsoare formează un strat cu proprietăți diferite, iar între straturi pot apărea <b>straturi slabe</b> (zăpadă granulară, cristale de adâncime, brumă de suprafață îngropată). Când greutatea stratului de deasupra depășește rezistența stratului slab, <b>ruptura se propagă pe pantă</b>.</p>
+  <div class="grid2">
+    <div class="card profile-wrap" id="profileWrap">
+      <h3 style="margin-bottom:14px">🕳️ Sondajul de zăpadă — atinge fiecare strat</h3>
+      <div class="profile" id="snowProfile">
+        <div class="fracture"></div>
+        <div class="layer l-top" data-i="0"><span class="l-name">Placă proaspătă</span><span class="l-meta">≈ 20 cm · 2 zile</span></div>
+        <div class="layer l-slab" data-i="1"><span class="l-name">⚠ STRAT SLAB</span><span class="l-meta">≈ 3 cm · cristale facete</span></div>
+        <div class="layer l-old" data-i="2"><span class="l-name">Placă veche consolidată</span><span class="l-meta">≈ 40 cm · 3 săptămâni</span></div>
+        <div class="layer l-base" data-i="3"><span class="l-name">Bază veche transformată</span><span class="l-meta">stabilă</span></div>
+      </div>
+      <p id="profInfo"><span class="pt">Trece cu mouse-ul (sau atinge) un strat…</span>Fiecare strat își spune povestea. Stratul marcat cu ⚠ pulsează pentru că e cu adevărat periculos.</p>
+      <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
+        <button class="mini-btn" id="ruptBtn">💥 Simulează ruptura</button>
+        <button class="mini-btn" id="profReset">↺ Refă profilul</button>
+      </div>
+      <p id="ruptMsg" class="note" style="border-left-color:var(--danger);background:rgba(248,113,113,.08)">⚠️ <b>Ruptura s-a propagat pe stratul slab</b> — întreaga placă de deasupra a alunecat în bloc. Exact asta se întâmplă în teren înainte de fiecare avalanșă de placă.</p>
+    </div>
+    <div>
+      <div class="card">
+        <h3 style="margin-bottom:6px">📐 Simulator de pantă</h3>
+        <p style="color:var(--muted);font-size:.88rem;margin-bottom:16px">Trage de cursor și vezi cum se schimbă riscul cu unghiul versantului.</p>
+        <div class="slope-box">
+          <svg viewBox="0 0 320 220" width="290" aria-label="Triunghiul pantei">
+            <polygon id="slopeFill" points="40,190 214,190 214,190" fill="rgba(56,189,248,.12)"/>
+            <line x1="40" y1="190" x2="290" y2="190" stroke="rgba(148,197,255,.4)" stroke-width="2"/>
+            <line id="slopeLine" x1="40" y1="190" x2="190" y2="106" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round"/>
+            <text id="slopeFlag" x="182" y="92" font-family="JetBrains Mono,monospace" font-size="15" font-weight="700" fill="#f4f8ff" text-anchor="middle">34°</text>
+          </svg>
+          <div style="flex:1;min-width:200px">
+            <div id="slopeVal">34°</div>
+            <span id="slopeRisk" style="background:rgba(239,68,68,.18);color:#fca5a5">🚨 ZONA CRITICĂ</span>
+            <p id="slopeMsg">Intervalul 30–45° concentrează marea majoritate a declanșărilor: panta e suficient de abruptă pentru alunecare, dar suficient de blândă pentru ca zăpada să se poată depune.</p>
+          </div>
+        </div>
+        <input type="range" id="slopeInput" min="15" max="60" value="34" aria-label="Unghiul pantei în grade" style="margin-top:14px">
+      </div>
+      <div class="card" style="margin-top:22px">
+        <h3 style="margin-bottom:14px">Factori care cresc riscul 🎲</h3>
+        <div style="display:grid;gap:10px;font-size:.9rem;color:var(--muted)">
+          <div class="rule"><span class="rn" style="background:rgba(248,113,113,.15);border-color:rgba(248,113,113,.4);color:var(--danger)">30–45°</span><p><b>panta critică</b> — intervalul cu cea mai mare frecvență a declanșărilor</p></div>
+          <div class="rule"><span class="rn">🌨️</span><p><b>ninsori abundente</b> într-un interval scurt de timp</p></div>
+          <div class="rule"><span class="rn">💨</span><p><b>vântul</b>, care depune zăpadă în plăci pe versantul adăpostit</p></div>
+          <div class="rule"><span class="rn">🌤️</span><p><b>încălzirea bruscă sau ploaia</b> pe zăpadă</p></div>
+          <div class="rule"><span class="rn">⛷️</span><p><b>sarcina suplimentară</b> — un schior, un grup, o explozie</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 04 TIPURI ================= -->
+<section id="tipuri" data-nav class="reveal">
+  <div class="page-head"><span class="page-no">04</span>
+    <div><p class="kicker">CLASIFICARE</p><h2>Principalele <span class="grad">tipuri de avalanșe</span></h2></div>
+  </div>
+  <div class="grid4">
+    <div class="card type-card">
+      <span class="tbadge" style="background:rgba(96,165,250,.18);color:#93c5fd">150–200+ km/h</span>
+      <svg class="ticon" viewBox="0 0 64 64" fill="none"><circle cx="18" cy="16" r="9" fill="rgba(147,197,253,.9)"/><circle cx="34" cy="30" r="14" fill="rgba(147,197,253,.45)"/><circle cx="48" cy="48" r="18" fill="rgba(147,197,253,.22)"/><path d="M8 34 L20 32 M6 42 L18 40" stroke="#93c5fd" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <h3>Zăpadă pulverulentă</h3>
+      <p>Foarte rapidă, însoțită de un nor de praf de zăpadă. Aerul împins în fața ei creează un val de presiune care poate fi distructiv.</p>
+    </div>
+    <div class="card type-card">
+      <span class="tbadge" style="background:rgba(52,211,153,.15);color:#6ee7b7">20–60 km/h</span>
+      <svg class="ticon" viewBox="0 0 64 64" fill="none"><path d="M6 40 C16 28 26 52 38 40 C46 32 52 38 58 34" stroke="#6ee7b7" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M10 50 C20 40 28 58 40 50" stroke="#34d399" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/><circle cx="30" cy="22" r="3" fill="#6ee7b7"/><circle cx="42" cy="16" r="2.4" fill="#34d399"/></svg>
+      <h3>Zăpadă umedă</h3>
+      <p>Lentă, dar cu densitate mare și putere distructivă ridicată. Apare de obicei la încălzire sau ploaie, mai ales după-amiaza, în zilele însorite.</p>
+    </div>
+    <div class="card type-card">
+      <span class="tbadge" style="background:rgba(248,113,113,.15);color:#fca5a5">⚠ cea mai ucigașă</span>
+      <svg class="ticon" viewBox="0 0 64 64" fill="none"><rect x="10" y="26" width="40" height="20" rx="3" transform="rotate(-14 30 36)" fill="rgba(248,113,113,.35)" stroke="#f87171" stroke-width="2.4"/><polyline points="8,22 22,18 34,22 48,14" fill="none" stroke="#fca5a5" stroke-width="2.6" stroke-dasharray="4 4"/></svg>
+      <h3>Avalanșa de placă</h3>
+      <p>Un bloc coerent se desprinde pe o linie de rupere. Este tipul cel mai frecvent întâlnit în accidentele cu victime — ruptura se poate propaga chiar de sub picioarele tale.</p>
+    </div>
+    <div class="card type-card">
+      <span class="tbadge" style="background:rgba(125,211,252,.14);color:#7dd3fc">rare · devastatoare</span>
+      <svg class="ticon" viewBox="0 0 64 64" fill="none"><path d="M12 54 L28 12 L40 54 Z" fill="rgba(125,211,252,.3)" stroke="#7dd3fc" stroke-width="2.4"/><path d="M44 20 L56 14 L60 34 L50 32 Z" fill="rgba(125,211,252,.5)" stroke="#bae6fd" stroke-width="2"/><path d="M40 40 L44 46 M52 40 L50 46" stroke="#bae6fd" stroke-width="2" stroke-linecap="round"/></svg>
+      <h3>Avalanșa de gheață</h3>
+      <p>Provocată de prăbușirea unor porțiuni de ghețar suspendat (seracuri). Apare rar, dar cu energie uriașă. Un caz apropiat este Huascarán, 1970, unde gheața și roca au fost desprinse de un cutremur.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 05 TEST ================= -->
+<section id="test" data-nav class="reveal">
+  <div class="page-head"><span class="page-no">05</span>
+    <div><p class="kicker">SECȚIUNE INTERACTIVĂ · EVALUARE</p><h2>Examinarea <span class="grad">Salvamont</span></h2></div>
+  </div>
+  <p class="lead" style="margin-bottom:26px">Bine ai venit la centrul de instruire ⛺ — <b>6 întrebări, un singur răspuns corect la fiecare</b>. Feedback-ul apare instant, iar la final primești gradul tău pe teren. Fără cod roșu, doar cunoștințe.</p>
+  <div class="quiz-shell">
+    <div class="qbar"><i id="quizBar"></i></div>
+    <span class="qcount" id="quizCount">Întrebări rezolvate: 0/6 · puncte: 0</span>
+    <div id="quizBox"></div>
+    <div id="quizResult">
+      <div class="stamp" id="quizStamp">CERTIFICAT ALPIN</div>
+      <p style="font-family:var(--mono);letter-spacing:.25em;font-size:.7rem;color:var(--ice)">REZULTATUL EXAMINĂRII</p>
+      <div id="quizGrade"></div>
+      <div id="quizScore"></div>
+      <p id="quizQuote"></p>
+      <button class="mini-btn" id="quizReset">↺ Reia examenul</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 06 ISTORIE ================= -->
+<section id="istorie" data-nav class="reveal">
+  <div class="page-head"><span class="page-no">06</span>
+    <div><p class="kicker">ARHIVĂ & HĂRȚI</p><h2>Cazuri care au marcat <span class="grad">istoria</span></h2></div>
+  </div>
+  <div class="hist">
+    <div class="card hist-card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap">
+        <span class="hyear">1970</span><span class="chip">📈 ~20.000 de victime · cel mai grav dezastru de avalanșă din istorie</span>
+      </div>
+      <h3>Huascarán, Peru 🇵🇪</h3>
+      <p>Pe 31 mai, un cutremur de magnitudine 7,9 a desprins o masă uriașă de gheață și rocă de pe versantul nordic al muntelui Huascarán. Masa a străbătut aproximativ 14 km în câteva minute și a îngropat orașul Yungay, lăsând în urmă aproximativ <b>20.000 de morți</b>.</p>
+      <div class="hist-map">
+        <svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="rgba(56,189,248,.08)" stroke="rgba(125,211,252,.4)"/><circle cx="27" cy="27" r="7" fill="#38bdf8"/><path d="M27 8 L27 14 M27 40 L27 46 M8 27 L14 27 M40 27 L46 27" stroke="rgba(125,211,252,.5)" stroke-width="1.5"/></svg>
+        <span>Nevados Huascarán · Cordillera Blanca<br>≈ 9°07′S · 77°36′V · vf. nordic 6.654 m</span>
+      </div>
+    </div>
+    <div class="card hist-card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap">
+        <span class="hyear">1999</span><span class="chip">📉 38 de victime în total · iarna care a schimbat hărțile de risc din Alpi</span>
+      </div>
+      <h3>Galtür & Valzur, Austria 🇦🇹</h3>
+      <p>În iarna 1999, cu zăpadă excepțională, o avalanșă a lovit pe 23 februarie localitatea <b>Galtür</b> (31 de victime), urmată a doua zi de o alta în cătunul <b>Valzur</b> (7 victime). Galtür a rămas izolată, iar locuitorii și turiștii au fost evacuați cu elicopterul. Evenimentul a dus la <b>revizuirea hărților de risc din Alpi</b> și la planuri noi de evacuare și apărare.</p>
+      <div class="hist-map">
+        <svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="rgba(251,146,60,.08)" stroke="rgba(251,146,60,.4)"/><circle cx="27" cy="27" r="7" fill="#fb923c"/><path d="M27 8 L27 14 M27 40 L27 46 M8 27 L14 27 M40 27 L46 27" stroke="rgba(251,146,60,.5)" stroke-width="1.5"/></svg>
+        <span>Galtür · Valea Paznaun · Tirol<br>46°58′N · 10°11′E · alt. 1.584 m</span>
+      </div>
+    </div>
+    <div class="card hist-card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap">
+        <span class="hyear">ACUM</span><span class="chip">🇷🇴 risc sezonier, în fiecare iarnă</span>
+      </div>
+      <h3>Carpații Românești</h3>
+      <p>Masivele <b>Făgăraș</b>, <b>Bucegi</b> și <b>Retezat</b> au perioade de risc ridicat în fiecare iarnă. Buletinul nivo-meteorologic cu gradul de risc de avalanșă este realizat de <b>Meteo România (ANM)</b> și difuzat și de <b>Salvamont</b>; se publică online — consultă-l înainte de orice ieșire.</p>
+      <div class="hist-map" style="gap:8px;flex-wrap:wrap">
+        <span class="chip">⛰️ Făgăraș — Moldoveanu 2.544 m</span>
+        <span class="chip">⛰️ Bucegi — Omu 2.505 m</span>
+        <span class="chip">⛰️ Retezat — Peleaga 2.509 m</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 07 PREVENȚIE ================= -->
+<section id="preventie" data-nav class="reveal">
+  <div class="page-head"><span class="page-no">07</span>
+    <div><p class="kicker">SCALA EUROPEANĂ & REGULI DE AUR</p><h2>Prevenție și <span class="grad">scala riscului</span></h2></div>
+  </div>
+  <p class="lead" style="margin-bottom:26px">Riscul de avalanșă se evaluează pe o <b>scală europeană cu cinci trepte</b>. Majoritatea accidentelor apar la nivelurile <b>2 și 3</b>, tocmai pentru că pericolul pare mai puțin evident.</p>
+  <div class="card">
+    <div class="scale-row" id="scaleRow"></div>
+    <div id="scalePanel"><div class="st"></div><p></p></div>
+  </div>
+  <div class="grid2" style="margin-top:24px;align-items:stretch">
+    <div class="card">
+      <h3 style="margin-bottom:16px">📜 Reguli esențiale</h3>
+      <div style="display:grid;gap:14px">
+        <div class="rule"><span class="rn">1</span><p>se verifică <b>buletinul de avalanșă</b> înainte de plecare;</p></div>
+        <div class="rule"><span class="rn">2</span><p>se evită pantele de peste <b>30°</b> după ninsori mari;</p></div>
+        <div class="rule"><span class="rn">3</span><p>se traversează pantele <b>pe rând, nu în grup</b>;</p></div>
+        <div class="rule"><span class="rn">4</span><p>se poartă <b>ARVA, sondă și lopată</b> — și se știe cum se folosesc.</p></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:6px">⏱️ Fereastra de aur a supraviețuirii</h3>
+      <p style="color:var(--muted);font-size:.9rem;margin-bottom:16px">Șansa de supraviețuire este foarte mare în <b style="color:var(--snow)">primele 15 minute</b> după îngropare și scade rapid după aceea.</p>
+      <div class="sbar"><div class="sg"></div><div class="sa"></div><div class="sr"></div></div>
+      <div class="slabels"><span>0–15 min</span><span>15–35 min</span><span>35+ min</span></div>
+      <p class="smark">● sub 15 minute → șanse foarte mari · după → scade rapid (asfixie + hipotermie)</p>
+      <p class="note" style="border-left-color:var(--ok);background:rgba(52,211,153,.07)">Din acest motiv, în caz de accident, <b>căutarea imediată de către colegii din grup</b> contează mai mult decât așteptarea echipelor de salvare.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 08 EXERCIȚII ================= -->
+<section id="exercitii" data-nav class="reveal">
+  <div class="page-head"><span class="page-no">08</span>
+    <div><p class="kicker">SECȚIUNE INTERACTIVĂ · JOCURI</p><h2>Exercițiu de <span class="grad">asociere și ordonare</span></h2></div>
+  </div>
+
+  <!-- PARTEA A -->
+  <div class="card" style="margin-bottom:34px">
+    <div class="game-head">
+      <div><span class="game-tag">PARTEA A · DECODERUL DE TEREN</span>
+      <h3 style="margin-top:12px">Potrivește termenul cu definiția 📡</h3>
+      <p style="color:var(--muted);font-size:.9rem;margin-top:6px">Selectează un termen din stânga, apoi definiția lui din dreapta. Perechile corecte se „blochează” în verde.</p></div>
+      <div style="text-align:right">
+        <span class="chip" id="matchErr">Greșeli: 0</span><br>
+        <button class="mini-btn" id="matchReset" style="margin-top:10px">↺ Amestecă din nou</button>
+      </div>
+    </div>
+    <div class="match-grid">
+      <div id="matchTerms" style="display:grid;gap:14px"></div>
+      <div id="matchDefs" style="display:grid;gap:14px"></div>
+    </div>
+    <p id="matchMsg">🎯 Misiunea: recuperează 4 legături corecte fără să sune alarma.</p>
+  </div>
+
+  <!-- PARTEA B -->
+  <div class="card">
+    <div class="game-head">
+      <div><span class="game-tag">PARTEA B · PROTOCOLUL DE SUPRAVIEȚUIRE</span>
+      <h3 style="margin-top:12px">Ai fost prins. Reordonează pașii 🧊</h3>
+      <p style="color:var(--muted);font-size:.9rem;margin-top:6px">Trage pașii (sau folosește săgețile ▲▼) în ordinea corectă de supraviețuire, apoi apasă „Verifică protocolul”.</p></div>
+      <div style="text-align:right">
+        <button class="mini-btn" id="orderCheck" style="margin-right:8px">✔ Verifică protocolul</button>
+        <button class="mini-btn" id="orderReset">↺ Amestecă</button>
+      </div>
+    </div>
+    <ul id="orderList"></ul>
+    <p id="orderMsg"></p>
+  </div>
+</section>
+
+<!-- ================= 09 ATELIER ================= -->
+<section id="atelier" data-nav class="reveal">
+  <div class="page-head"><span class="page-no">09</span>
+    <div><p class="kicker">SECȚIUNE CREATIVĂ</p><h2>Atelier creativ: <span class="grad">afișul de prevenție</span></h2></div>
+  </div>
+  <p class="lead" style="margin-bottom:26px"><b>Sarcină:</b> creează un afiș de prevenție pentru o stațiune montană. Afișul trebuie să conțină un <b>slogan scurt</b>, o <b>imagine originală</b> și <b>trei reguli esențiale de siguranță</b>. Testează ideile aici, apoi transpune-le pe hârtie — sau folosește promptul de mai jos într-un asistent AI.</p>
+  <div class="workshop">
+    <div>
+      <div class="card">
+        <h3 style="margin-bottom:16px">🎛️ Panoul de control al afișului</h3>
+        <div class="field"><label for="posterName">NUMELE STAȚIUNII</label><input type="text" id="posterName" maxlength="34" placeholder="ex: STAȚIUNEA VÂRFUL LUMII" value="STAȚIUNEA VÂRFUL LUMII"></div>
+        <div class="field"><label for="posterSlogan">SLOGAN (SCRIE-L TU SAU ALEGE „UN SLOGAN ALEATORIU”)</label><input type="text" id="posterSlogan" maxlength="80" value="Muntele nu iartă improvizația."></div>
+        <div class="field"><label>PALETA CROMATICĂ</label>
+          <div>
+            <button class="theme-btn active" data-theme="ice">❄ Albastru-gheață</button>
+            <button class="theme-btn" data-theme="sunrise">🌋 Zor de alarmă</button>
+            <button class="theme-btn" data-theme="mono">🖤 Poster clasic</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+          <button class="mini-btn" id="posterRandom">🎲 Un slogan aleatoriu</button>
+          <button class="mini-btn" id="copyPrompt" style="border-color:rgba(125,211,252,.5)">🤖 Copiază promptul pentru AI</button>
+        </div>
+        <div class="prompt-box">
+          <b style="color:var(--ice)">PROMPT DE COPIAT (pentru exercițiul creativ):</b>
+          <p id="aiPrompt" style="margin-top:10px">Acționează ca un mentor de design pentru elevi. Vreau să creez un afiș de prevenție a avalanșelor pentru o stațiune montană, adresat turiștilor adulți. Propune-mi 5 variante de slogan scurte, serioase, fără clișee, apoi 3 idei de compoziție vizuală (ce se află în prim-plan, culorile dominante, stilul). Pentru ideea pe care o aleg eu, descrie pas cu pas cum o pot desena sau realiza ca colaj, folosind doar materiale simple.</p>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div id="poster" data-theme="ice">
+        <span class="pv-warn">⚠ AVERTISMENT AVALANȘĂ</span>
+        <svg class="pv-icon" viewBox="0 0 74 74" fill="none">
+          <path d="M8 62 L30 18 L44 42 L52 30 L68 62 Z" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.75)" stroke-width="2.5" stroke-linejoin="round"/>
+          <circle cx="58" cy="14" r="12" fill="#facc15"/>
+          <text x="58" y="20" text-anchor="middle" font-family="Sora,sans-serif" font-weight="800" font-size="18" fill="#04101d">!</text>
+        </svg>
+        <div id="pvName">STAȚIUNEA VÂRFUL LUMII</div>
+        <div id="pvSlogan">Muntele nu iartă improvizația.</div>
+        <div class="pv-rules">
+          <div><b>01</b>Verifică buletinul de avalanșă înainte de plecare</div>
+          <div><b>02</b>Evită pantele peste 30° după ninsori mari</div>
+          <div><b>03</b>ARVA + sondă + lopată, mereu cu tine</div>
+        </div>
+        <div class="pv-foot">elaborat de Mîțu Andrei · cl. a X-a „U”</div>
+      </div>
+      <p class="figcap">◈ previzualizare live a afișului tău</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 10 CONCLUZII ================= -->
+<section id="concluzii" data-nav class="reveal">
+  <div class="page-head"><span class="page-no">10</span>
+    <div><p class="kicker">FINAL</p><h2>Concluzii: <span class="grad">înțelegerea reduce riscul</span></h2></div>
+  </div>
+  <p class="lead" style="margin-bottom:30px">Avalanșa nu poate fi oprită, dar poate fi <b>înțeleasă</b>. Cunoașterea structurii zăpezii, consultarea buletinelor, echipamentul corect și deciziile prudente separă o ieșire reușită pe munte de un accident. <b>Informația este cea mai eficientă formă de protecție.</b></p>
+  <div class="final">
+    <svg class="bg" viewBox="0 0 1100 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sunset" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#2b1a4a"/><stop offset=".55" stop-color="#b34a4a"/><stop offset="1" stop-color="#f5a15a"/>
+        </linearGradient>
+      </defs>
+      <rect width="1100" height="380" fill="url(#sunset)"/>
+      <circle cx="760" cy="258" r="46" fill="#ffe6b8" opacity=".9"/>
+      <path d="M0,300 L180,190 L340,260 L520,150 L700,250 L880,170 L1100,240 L1100,380 L0,380 Z" fill="#1a1030"/>
+      <path d="M0,300 L180,190 L340,260 L520,150 L700,250 L880,170 L1100,240" fill="none" stroke="rgba(255,235,200,.55)" stroke-width="2"/>
+      <g fill="#0c0718">
+        <g transform="translate(508,148)"><circle cx="0" cy="-9" r="5"/><path d="M-5,-4 L5,-4 L7,10 L-7,10 Z"/></g>
+        <g transform="translate(534,150)"><circle cx="0" cy="-9" r="5"/><path d="M-5,-4 L5,-4 L7,10 L-7,10 Z"/></g>
+        <g transform="translate(880,166)"><circle cx="0" cy="-8" r="4.4"/><path d="M-4,-4 L4,-4 L6,9 L-6,9 Z"/></g>
+      </g>
+    </svg>
+    <div class="final-txt">
+      <h3>DECIDE ÎNAINTE DE A URCA ⛰️</h3>
+      <p style="color:#e6d9c8;font-size:.95rem">Siluete de turiști pe creastă, la apus — imaginea care ar trebui să te însoțească la fiecare drum de iarnă.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BIBLIOGRAFIE ================= -->
+<section id="bibliografie" data-nav class="biblio reveal">
+  <div class="page-head"><span class="page-no">11</span>
+    <div><p class="kicker">SURSE & REFERINȚE</p><h2>Bibliografie</h2></div>
+  </div>
+  <div class="card">
+    <ol>
+      <li>McClung, D., Schaerer, P. — <i>The Avalanche Handbook</i>, ed. a 3-a, Seattle: The Mountaineers Books, 2006.</li>
+      <li>Schweizer, J., Jamieson, J. B., Schneebeli, M. — „Snow avalanche formation”, <i>Reviews of Geophysics</i>, vol. 41, nr. 4, 2003, art. 1016.</li>
+      <li>European Avalanche Warning Services (EAWS) — „European Avalanche Danger Scale”, <span class="u">www.avalanches.org</span>.</li>
+      <li>WSL Institute for Snow and Avalanche Research (SLF) — secțiunea „Avalanches” (cercetarea formării avalanșelor), <span class="u">www.slf.ch</span>.</li>
+      <li>Avalanche.org (American Avalanche Association & National Snow and Avalanche Facility) — portal de prognoze și educație, <span class="u">avalanche.org</span>.</li>
+      <li>Encyclopaedia Britannica — „Avalanche”, <span class="u">www.britannica.com/science/avalanche</span>.</li>
+      <li>National Geographic Society (Education) — „Avalanche”, <span class="u">education.nationalgeographic.org/resource/avalanche/</span>.</li>
+      <li>Meteo România (ANM) — Buletinul nivo-meteorologic / avertizări de avalanșă pentru zonele montane, <span class="u">www.meteoromania.ro</span>.</li>
+      <li>Plafker, G., Ericksen, G. E., Fernández Concha, J. — „Geological aspects of the May 31, 1970, Peru earthquake”, <i>Bulletin of the Seismological Society of America</i>, vol. 61, nr. 3, 1971, p. 543–578.</li>
+      <li>Land Tirol / Austrian Service for Torrent and Avalanche Control (WLV) — rapoarte privind avalanșele din februarie 1999 (Galtür și Valzur), <span class="u">www.wlv.gv.at</span>.</li>
+    </ol>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>❄ <b>AVALANȘA — mecanica unui versant instabil</b> · proiect școlar interactiv</p>
+  <p style="margin-top:6px">🖋 Elaborat de <b>Mîțu Andrei</b>, clasa a X-a „U”</p>
+</footer>
+
+<div id="toast" role="status"></div>
+
+<script>
+/* ============================================================
+   AVALANȘA — script interactiv (totul într-un singur fișier,
+   gata de deschis în browser sau de publicat pe GitHub Pages)
+   ============================================================ */
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+/* ---------- toast ---------- */
+let toastTimer=null;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2200);}
+function copyText(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(()=>toast('✓ Copiat în clipboard')).catch(()=>fallbackCopy(t));
+  }else fallbackCopy(t);
+}
+function fallbackCopy(t){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('✓ Copiat în clipboard');}catch(e){toast('Copiază manual, te rog!');}ta.remove();}
+
+/* ---------- progres + scrollspy + reveal ---------- */
+const pbar=$('#pbar');
+window.addEventListener('scroll',()=>{
+  const h=document.documentElement;
+  const max=h.scrollHeight-h.clientHeight;
+  pbar.style.width=(max>0?h.scrollTop/max*100:0)+'%';
+},{passive:true});
+
+const navMap={};
+$$('#navlinks a').forEach(a=>navMap[a.dataset.nav]=a);
+if('IntersectionObserver' in window){
+  const spy=new IntersectionObserver(es=>{
+    es.forEach(e=>{if(e.isIntersecting){
+      $$('#navlinks a').forEach(a=>a.classList.remove('active'));
+      const a=navMap[e.target.id];
+      if(a){a.classList.add('active');a.scrollIntoView({block:'nearest',inline:'center'});}
+    }});
+  },{rootMargin:'-40% 0px -55% 0px'});
+  $$('[data-nav]').forEach(s=>{if(s.tagName==='SECTION')spy.observe(s);});
+
+  const rev=new IntersectionObserver(es=>{
+    es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rev.unobserve(e.target);}});
+  },{threshold:.12});
+  $$('.reveal').forEach(s=>rev.observe(s));
+}else{
+  $$('.reveal').forEach(s=>s.classList.add('in'));
+}
+
+/* ---------- CANVAS: zăpadă + avalanșă demo ---------- */
+(function(){
+  const cv=$('#snowfx'),ctx=cv.getContext('2d');
+  let HW,HH,flakes=[],av=[],running=false;
+  function size(){HW=cv.width=cv.offsetWidth;HH=cv.height=cv.offsetHeight;}
+  window.addEventListener('resize',size);size();
+  function mkFlake(){return{x:Math.random()*HW,y:Math.random()*HH,r:.6+Math.random()*2,s:.35+Math.random()*.9,d:Math.random()*6.28};}
+  for(let i=0;i<150;i++)flakes.push(mkFlake());
+  function spawn(){
+    const ox=HW*.6,oy=HH*.3;
+    for(let i=0;i<240;i++){
+      av.push({x:ox+(Math.random()-.5)*70,y:oy+(Math.random()-.5)*30,vx:4.5+Math.random()*7,vy:1.5+Math.random()*2,r:1.4+Math.random()*3.6,life:1,w:Math.random()*6.28});
+    }
+    if(av.length>1400)av.splice(0,av.length-1400);
+    start();
+  }
+  function tick(){
+    ctx.clearRect(0,0,HW,HH);
+    ctx.fillStyle='rgba(244,250,255,.85)';
+    for(const f of flakes){
+      if(!reduceMotion){f.d+=.012;f.y+=f.s*1.6;f.x+=Math.sin(f.d)*.5;}
+      if(f.y>HH+4){f.y=-4;f.x=Math.random()*HW;}
+      ctx.globalAlpha=.35+f.s*.5;
+      ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.283);ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    for(let i=av.length-1;i>=0;i--){
+      const p=av[i];p.w+=.14;p.vy+=.12;p.vx+=.05;
+      p.x+=p.vx+Math.sin(p.w)*1.4;p.y+=p.vy;p.life-=.011;
+      if(p.life<=0||p.y>HH+20){av.splice(i,1);continue;}
+      ctx.fillStyle='rgba(244,250,255,'+(p.life*.9).toFixed(3)+')';
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill();
+      ctx.fillStyle='rgba(190,227,255,'+(p.life*.25).toFixed(3)+')';
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r*2.6,0,6.283);ctx.fill();
+    }
+    if(!reduceMotion||av.length)requestAnimationFrame(tick);else running=false;
+  }
+  function start(){if(!running){running=true;tick();}}
+  start();
+  $('#boomBtn').addEventListener('click',()=>{spawn();toast('⛏️ Avalanșă declanșată! Ai văzut cele 3 zone?');});
+  if(!reduceMotion)setTimeout(spawn,1400);
+})();
+
+/* ---------- SECȚ.2: harta zonelor ---------- */
+(function(){
+  const DATA={
+    start:{chip:'PUNCTUL ZERO',title:'Zona de declanșare',text:'Aici stratul slab cedează și ruptura se propagă pe pantă — de regulă pe pante de 30–45°. În câteva secunde, placa de deasupra se desprinde în bloc coerent, de-a lungul unei linii de rupere vizibile ca o „spărtură” dreaptă în zăpadă.'},
+    track:{chip:'20 → 200+ km/h',title:'Zona de transport',text:'Culoarul accelerează masa: zăpada antrenată în drum îi mărește volumul de zeci de ori. În fața unei avalanșe pulverulente se formează un val de presiune care poate doborî copaci și clădiri chiar înainte ca zăpada să le ajungă.'},
+    runout:{chip:'0 km/h',title:'Zona de depunere',text:'Panta se domolește, frecarea crește brusc și mii de tone de zăpadă se opresc în câteva secunde, compactându-se aproape ca betonul. Aici se desfășoară acțiunile de căutare cu ARVA și sonde.'}
+  };
+  function pick(z){
+    $$('.zone').forEach(x=>x.classList.remove('active'));
+    z.classList.add('active');
+    const d=DATA[z.dataset.z];
+    $('#zoneChip').textContent=d.chip;
+    $('#zoneTitle').textContent=d.title;
+    $('#zoneText').textContent=d.text;
+  }
+  $$('.zone').forEach(z=>{
+    z.setAttribute('tabindex','0');z.setAttribute('role','button');
+    z.setAttribute('aria-label',DATA[z.dataset.z].title);
+    z.addEventListener('click',()=>pick(z));
+    z.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(z);}});
+  });
+})();
+
+/* ---------- SECȚ.3: profil de zăpadă + ruptură ---------- */
+(function(){
+  const INFO=[
+    {t:'Placă proaspătă (≈20 cm · 2 zile)',d:'Ninsoarea recentă ține bine la suprafață, dar stă pe o fundație fragilă. Este „încărcătura” avalanșei viitoare.'},
+    {t:'⚠ STRAT SLAB — cristale facete (≈3 cm)',d:'Granule fragile, ca zahărul, formate prin metamorfism, când între straturile pachetului de zăpadă există o diferență mare de temperatură. Rezistență foarte mică: ruptura se propagă pe EL.'},
+    {t:'Placă veche consolidată (≈40 cm)',d:'Straturile mai vechi s-au compactat și legat. Oferă greutatea care apasă stratul slab aflat dedesubt.'},
+    {t:'Bază veche transformată',d:'Zăpada de la baza pachetului, de regulă deja stabilizată. Nu este sursa problemelor — dar nu le și previne.'}
+  ];
+  const profInfo=$('#profInfo');
+  function setInfo(i){const x=INFO[i];profInfo.innerHTML='<span class="pt">'+x.t+'</span>'+x.d;}
+  $$('#snowProfile .layer').forEach(l=>{
+    const act=()=>setInfo(+l.dataset.i);
+    l.addEventListener('mouseenter',act);
+    l.addEventListener('click',act);
+  });
+  $('#ruptBtn').addEventListener('click',()=>{
+    $('#profileWrap').classList.add('rupt');
+    toast('💥 Ruptura s-a propagat — placa a alunecat!');
+  });
+  $('#profReset').addEventListener('click',()=>$('#profileWrap').classList.remove('rupt'));
+})();
+
+/* ---------- SECȚ.3: simulator de pantă ---------- */
+(function(){
+  const inp=$('#slopeInput');
+  function upd(){
+    const a=+inp.value, rad=a*Math.PI/180, cx=40, cy=190, L=180;
+    const x2=cx+L*Math.cos(rad), y2=cy-L*Math.sin(rad);
+    const line=$('#slopeLine');
+    line.setAttribute('x2',x2.toFixed(1));line.setAttribute('y2',y2.toFixed(1));
+    $('#slopeFill').setAttribute('points',cx+','+cy+' '+x2.toFixed(1)+','+y2.toFixed(1)+' '+x2.toFixed(1)+','+cy);
+    const flag=$('#slopeFlag');flag.setAttribute('x',(x2-8).toFixed(1));flag.setAttribute('y',(y2-14).toFixed(1));
+    flag.textContent=a+'°';
+    $('#slopeVal').textContent=a+'°';
+    const rk=$('#slopeRisk'),ms=$('#slopeMsg');
+    if(a<25){rk.textContent='✅ RISC SCĂZUT';rk.style.background='rgba(52,211,153,.15)';rk.style.color='#6ee7b7';
+      ms.textContent='Pante blânde: zăpada rămâne de obicei stabilă pe astfel de versanți, iar plăcile se desprind rar. Risc scăzut — dar nu zero.';}
+    else if(a<30){rk.textContent='🟡 RISC MODERAT';rk.style.background='rgba(250,204,21,.15)';rk.style.color='#fde047';
+      ms.textContent='Imediat sub pragul critic: pantă aproape de limită. Cu zăpadă proaspătă sau vânt puternic pot apărea primele plăci periculoase.';}
+    else if(a<=45){rk.textContent='🚨 ZONA CRITICĂ (30–45°)';rk.style.background='rgba(239,68,68,.18)';rk.style.color='#fca5a5';
+      ms.textContent='Intervalul 30–45° concentrează marea majoritate a declanșărilor: panta e suficient de abruptă pentru alunecare, dar suficient de blândă pentru ca zăpada să se poată depune.';}
+    else{rk.textContent='🟠 FOARTE ABRUPT';rk.style.background='rgba(251,146,60,.15)';rk.style.color='#fdba74';
+      ms.textContent='Peste 45° zăpada se acumulează mai greu: se scurge adesea în avalanșe mici sau în curgeri continue. Riscul e diferit, iar plăcile mari sunt mai rare.';}
+  }
+  inp.addEventListener('input',upd);upd();
+})();
+
+/* ---------- SECȚ.5: quiz ---------- */
+(function(){
+  const QUIZ=[
+    {q:'Care este intervalul de pantă cu cea mai mare frecvență a declanșărilor?',
+     a:['5–15°','15–25°','30–45°','60–80°'],c:2,
+     w:'Pantele de 30–45° concentrează marea majoritate a declanșărilor: suficient de abrupte pentru alunecare, dar nu atât de abrupte încât zăpada să nu se poată depune.'},
+    {q:'Ce este un strat slab?',
+     a:['Un strat de zăpadă foarte subțire','Un strat cu rezistență redusă, pe care se poate propaga ruptura','Un strat de gheață compactă','Zăpada de la suprafața ghețarului'],c:1,
+     w:'Stratul slab este stratul cu rezistență redusă — „fisura” ascunsă pe care se propagă ruptura plăcii.'},
+    {q:'Care tip de avalanșă apare cel mai des în accidentele cu victime?',
+     a:['Avalanșa de placă','Avalanșa de gheață','Avalanșa de zăpadă pulverulentă','Avalanșa de noroi'],c:0,
+     w:'Avalanșa de placă e implicată în majoritatea accidentelor mortale: ruptura se propagă rapid și fără semne clare de avertizare.'},
+    {q:'Ce echipament face parte din setul de bază pentru deplasarea în zone cu risc?',
+     a:['Cort, reșou, termos','Detector ARVA, sondă, lopată','Corzi și piolet','Cască și ochelari'],c:1,
+     w:'Setul de bază: detector ARVA (căutare), sondă (localizare fină) și lopată (dezgropare) — plus abilitatea de a le folosi.'},
+    {q:'Ce factor poate declanșa o avalanșă fără intervenția omului?',
+     a:['Ninsoare abundentă sau încălzire bruscă','Lumina soarelui dimineața','Frigul uscat în absența vântului','Zăpada veche, stabilă'],c:0,
+     w:'Ninsorile abundente și încălzirea bruscă schimbă rapid echilibrul straturilor — avalanșele pot porni spontan, fără niciun om în zonă.'},
+    {q:'Ce trebuie verificat înainte de o ieșire pe munte iarna?',
+     a:['Doar prognoza meteo pentru ziua respectivă','Buletinul de avalanșă și gradul de risc','Prețul transportului','Numărul de turiști din zonă'],c:1,
+     w:'Buletinul de avalanșă arată gradul de risc și zonele periculoase — se consultă înainte de fiecare ieșire, nu pe creastă.'}
+  ];
+  const GRADES=[
+    {min:6,t:'🏔️ Inspector de teren',q:'Scor perfect! Ai nivelul unui instructor Salvamont. Ai putea ține tu briefing-ul grupului.'},
+    {min:5,t:'🧭 Ghid montan',q:'Aproape impecabil. Mai parcurge o dată secțiunea despre straturi slabe și ești gata de teren.'},
+    {min:4,t:'🎒 Turist informat',q:'Bază solidă! Recitește rezumatul de la prevenție înainte de prima ieșire serioasă.'},
+    {min:2,t:'🔍 Explorator atent',q:'Ai prins esențialul, dar placa e la jumătate. Secțiunile 03 și 07 așteaptă o recitire.'},
+    {min:0,t:'⚠️ Începător pe traseu',q:'Zăpada are răbdare cu tine, dar muntele nu. Mai parcurge o dată prezentarea și reia examenul!'}
+  ];
+  const box=$('#quizBox');let score,done;
+  function render(){
+    score=0;done=0;
+    $('#quizBar').style.width='0';
+    $('#quizCount').textContent='Întrebări rezolvate: 0/'+QUIZ.length+' · puncte: 0';
+    $('#quizResult').classList.remove('show');
+    box.innerHTML='';
+    QUIZ.forEach((item,qi)=>{
+      const card=document.createElement('div');card.className='qcard';
+      const head=document.createElement('div');head.className='qhead';
+      head.innerHTML='<span class="qnum">Q'+(qi+1)+'</span><p>'+item.q+'</p>';
+      const opts=document.createElement('div');opts.className='opts';
+      const why=document.createElement('div');why.className='qwhy';why.textContent='💡 '+item.w;
+      const letters=['A','B','C','D'];
+      let answered=false;
+      item.a.forEach((txt,oi)=>{
+        const b=document.createElement('button');b.className='opt';b.dataset.letter=letters[oi];b.textContent=txt;
+        b.addEventListener('click',()=>{
+          if(answered)return;
+          answered=true;done++;
+          const good=oi===item.c;
+          if(good)score++;
+          const all=opts.querySelectorAll('.opt');
+          all.forEach(x=>x.disabled=true);
+          if(good)b.classList.add('correct');
+          else{b.classList.add('wrong');all[item.c].classList.add('correct');}
+          why.classList.add('show');
+          $('#quizBar').style.width=(done/QUIZ.length*100)+'%';
+          $('#quizCount').textContent='Întrebări rezolvate: '+done+'/'+QUIZ.length+' · puncte: '+score;
+          if(done===QUIZ.length)setTimeout(showResult,650);
+        });
+        opts.appendChild(b);
+      });
+      card.appendChild(head);card.appendChild(opts);card.appendChild(why);
+      box.appendChild(card);
+    });
+  }
+  function showResult(){
+    const g=GRADES.find(x=>score>=x.min);
+    $('#quizGrade').textContent=g.t;
+    $('#quizScore').textContent='Scor final: '+score+'/'+QUIZ.length;
+    $('#quizQuote').textContent=g.q;
+    const st=$('#quizStamp');
+    if(score>=5){st.style.color='var(--ok)';st.style.borderColor='var(--ok)';st.textContent='✓ CERTIFICAT ALPIN';}
+    else if(score>=3){st.style.color='var(--warn)';st.style.borderColor='var(--warn)';st.textContent='· CERTIFICAT DE ÎNCERCARE';}
+    else{st.style.color='var(--danger)';st.style.borderColor='var(--danger)';st.textContent='✕ DE REPETAT';}
+    $('#quizResult').classList.add('show');
+    $('#quizResult').scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'center'});
+  }
+  $('#quizReset').addEventListener('click',()=>{render();toast('🎓 Examenul a fost resetat. Succes!');});
+  render();
+})();
+
+/* ---------- SECȚ.7: scala europeană ---------- */
+(function(){
+  const L=[
+    {n:1,culoare:'#22c55e',t:'Redus',d:'Zăpada este, în general, bine stabilizată. Declanșările sunt posibile doar cu sarcină mare, pe zone izolate de teren foarte abrupt. Pot apărea doar curgeri mici sau avalanșe spontane mici.'},
+    {n:2,culoare:'#facc15',t:'Moderat',d:'Zăpada este stabilă în afara pantelor abrupte. Pe unele pante de peste 30° declanșarea este posibilă mai ales cu sarcină mare (grup compact, urme). Avalanșele spontane mari nu sunt de așteptat.',hot:true},
+    {n:3,culoare:'#f97316',t:'Considerabil',d:'Declanșarea este posibilă chiar cu sarcină mică (un singur schior), în special pe pantele abrupte indicate; în anumite situații sunt posibile și avalanșe spontane mari. AICI se produc majoritatea accidentelor: rute atent alese, traversare pe rând, pante abrupte evitate.',hot:true},
+    {n:4,culoare:'#ef4444',t:'Ridicat',d:'Instabilitate puternică: declanșările sunt probabile chiar cu sarcină mică, pe multe pante abrupte, iar avalanșele spontane de dimensiuni mari sunt probabile. Circulație doar pe teren sigur — pante mici, în afara culoarelor de avalanșă.'},
+    {n:5,culoare:'#b91c1c',t:'Foarte ridicat',d:'Sunt de așteptat numeroase avalanșe spontane foarte mari, chiar și pe teren moderat înclinat. Deplasarea în teren de avalanșă trebuie evitată.'}
+  ];
+  const row=$('#scaleRow'),panel=$('#scalePanel');
+  function show(i){
+    $$('.lvl').forEach((b,j)=>b.classList.toggle('active',j===i));
+    const x=L[i];
+    panel.innerHTML='<div class="st" style="color:'+x.culoare+'">Nivel '+x.n+' — '+x.t+'</div><p>'+x.d+'</p>';
+  }
+  L.forEach((x,i)=>{
+    const b=document.createElement('button');b.className='lvl'+(x.hot?' hot':'');
+    b.innerHTML=(x.hot?'<span class="hot">⚠ zona accidentelor</span>':'')+
+      '<b style="color:'+x.culoare+'">'+x.n+'</b><small>'+x.t.toUpperCase()+'</small>';
+    b.addEventListener('click',()=>show(i));
+    row.appendChild(b);
+  });
+  show(2);
+})();
+
+/* ---------- SECȚ.8A: joc de potrivire ---------- */
+(function(){
+  const PAIRS=[
+    {id:1,term:'ARVA',def:'C. Aparat care emite și recepționează semnal pentru localizarea victimelor'},
+    {id:2,term:'Strat slab',def:'A. Strat cu rezistență redusă în profilul de zăpadă'},
+    {id:3,term:'Zona de depunere',def:'B. Zona în care zăpada se oprește și se acumulează'},
+    {id:4,term:'Placa de zăpadă',def:'D. Bloc coerent de zăpadă care se desprinde pe o linie de rupere'}
+  ];
+  const KEY='1-C · 2-A · 3-B · 4-D';
+  let sel=null,errors=0,locked=0;
+  const termsBox=$('#matchTerms'),defsBox=$('#matchDefs'),msg=$('#matchMsg');
+  function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+  function setMsg(t,done){msg.innerHTML=(done?'<span class="game-done">':'')+t+(done?'</span>':'');}
+  function render(){
+    sel=null;errors=0;locked=0;
+    $('#matchErr').textContent='Greșeli: 0';
+    termsBox.innerHTML='';defsBox.innerHTML='';
+    setMsg('🎯 Misiunea: recuperează 4 legături corecte fără să sune alarma.');
+    PAIRS.forEach(p=>{
+      const b=document.createElement('button');b.className='m-card';b.dataset.id=p.id;b.dataset.term=p.term;
+      b.innerHTML='<span class="mtag">✔ pereche recuperată</span><span class="m-letter">'+p.id+'.</span>'+esc(p.term);
+      b.addEventListener('click',()=>{
+        if(b.classList.contains('locked'))return;
+        $$('.m-card.sel').forEach(x=>x.classList.remove('sel'));
+        sel=b;b.classList.add('sel');
+        setMsg('📡 Semnal prins: „'+esc(b.dataset.term)+'”. Acum alege definiția lui din dreapta →');
+      });
+      termsBox.appendChild(b);
+    });
+    shuffle(PAIRS).forEach(p=>{
+      const b=document.createElement('button');b.className='m-card';b.dataset.id=p.id;
+      const i=p.def.indexOf('.');
+      b.innerHTML='<span class="mtag">✔ pereche recuperată</span><span class="m-letter">'+esc(p.def.slice(0,i+1))+'</span>'+esc(p.def.slice(i+2));
+      b.addEventListener('click',()=>{
+        if(b.classList.contains('locked'))return;
+        if(!sel){setMsg('⚠ Mai întâi selectează un termen din stânga.');return;}
+        const t=sel;sel=null;
+        $$('.m-card.sel').forEach(x=>x.classList.remove('sel'));
+        if(t.dataset.id===b.dataset.id){
+          t.classList.add('locked');b.classList.add('locked');
+          locked++;
+          if(locked===PAIRS.length){
+            setMsg('🏆 Protocol reconstituit! Cheia corectă: '+KEY+' — cu doar '+errors+' greșeli de semnal. Ești pregătit de teren!',true);
+            toast('🏆 Decoder complet — toate perechile recuperate!');
+          }else setMsg('✅ Corect! Încă '+(PAIRS.length-locked)+' legături de recuperat.');
+        }else{
+          errors++;$('#matchErr').textContent='Greșeli: '+errors;
+          t.classList.add('bad');b.classList.add('bad');
+          setTimeout(()=>{t.classList.remove('bad');b.classList.remove('bad');},500);
+          setMsg('❌ Frecvență greșită — cele două elemente nu se conectează. Reîncearcă!');
+        }
+      });
+      defsBox.appendChild(b);
+    });
+  }
+  $('#matchReset').addEventListener('click',()=>{render();toast('↺ Perechile au fost reamestecate');});
+  render();
+})();
+
+/* ---------- SECȚ.8B: ordonare drag & drop ---------- */
+(function(){
+  const STEPS=[
+    {id:0,t:'Păstrează calmul și economisește aerul.'},
+    {id:1,t:'Încearcă să ieși lateral din drumul avalanșei.'},
+    {id:2,t:'Fă mișcări de înot pentru a rămâne la suprafață.'},
+    {id:3,t:'Înainte ca zăpada să se oprească, creează un spațiu de aer în fața feței.'}
+  ];
+  const EXPECTED=[1,2,3,0];
+  const list=$('#orderList'),msg=$('#orderMsg');
+  let dragEl=null;
+  function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+  function clearMarks(){$$('#orderList .o-item').forEach(li=>li.classList.remove('okpos','nopos'));msg.textContent='';}
+  function render(){
+    list.innerHTML='';msg.textContent='';
+    let order;
+    do{order=shuffle(STEPS);}while(order.every((s,i)=>s.id===EXPECTED[i]));
+    order.forEach(s=>{
+      const li=document.createElement('li');li.className='o-item';li.draggable=true;li.dataset.id=s.id;
+      li.innerHTML='<span class="handle">⠿</span><span class="otext">'+esc(s.t)+'</span><span class="arrs"><button class="up" aria-label="Mută mai sus">▲</button><button class="down" aria-label="Mută mai jos">▼</button></span>';
+      list.appendChild(li);
+    });
+  }
+  list.addEventListener('dragstart',e=>{
+    const li=e.target.closest('li');if(!li)return;
+    dragEl=li;li.classList.add('dragging');
+    try{e.dataTransfer.setData('text/plain','x');}catch(_){}
+    e.dataTransfer.effectAllowed='move';
+  });
+  list.addEventListener('dragend',()=>{
+    if(dragEl)dragEl.classList.remove('dragging');
+    dragEl=null;clearMarks();
+  });
+  list.addEventListener('dragover',e=>{
+    e.preventDefault();
+    if(!dragEl)return;
+    const li=e.target.closest('li');
+    if(!li||li===dragEl)return;
+    const r=li.getBoundingClientRect();
+    const before=(e.clientY-r.top)<r.height/2;
+    list.insertBefore(dragEl,before?li:li.nextSibling);
+  });
+  list.addEventListener('click',e=>{
+    const btn=e.target.closest('button');if(!btn)return;
+    const li=btn.closest('li');
+    const items=$$('#orderList .o-item');
+    const i=items.indexOf(li);
+    if(btn.classList.contains('up')&&i>0){list.insertBefore(li,items[i-1]);}
+    if(btn.classList.contains('down')&&i<items.length-1){list.insertBefore(li,items[i+1].nextSibling);}
+    clearMarks();
+  });
+  $('#orderCheck').addEventListener('click',()=>{
+    const order=$$('#orderList .o-item').map(li=>+li.dataset.id);
+    let ok=true;
+    $$('#orderList .o-item').forEach((li,i)=>{
+      const good=order[i]===EXPECTED[i];
+      li.classList.toggle('okpos',good);
+      li.classList.toggle('nopos',!good);
+      if(!good)ok=false;
+    });
+    if(ok){
+      msg.innerHTML='<span class="game-done">🏅 Protocol corect! Ordinea de aur: ieși lateral → mișcări de înot → spațiu de aer → calm și economie de aer. Ai un plan de supraviețuire.</span>';
+      toast('🏅 Protocol de supraviețuire activat!');
+    }else{
+      msg.innerHTML='<span style="color:var(--danger)">✕ Unele poziții sunt greșite (marcate cu roșu). Gândește cronologic: înainte, în timpul și după oprirea avalanșei.</span>';
+    }
+  });
+  $('#orderReset').addEventListener('click',()=>{render();toast('↺ Pașii au fost reamestecați');});
+  render();
+})();
+
+/* ---------- SECȚ.9: generator de afiș ---------- */
+(function(){
+  const SLOGANS=[
+    'Muntele nu iartă improvizația.',
+    'Decide înainte de a urca.',
+    'Zăpada perfectă poate ascunde un strat slab.',
+    'Pe pante de 30°+, riscul urcă mai repede decât tine.',
+    'ARVA, sondă, lopată — trilogia care salvează.',
+    'Buletinul de avalanșă se citește acasă, nu pe creastă.'
+  ];
+  const name=$('#posterName'),slogan=$('#posterSlogan');
+  function upd(){
+    $('#pvName').textContent=(name.value.trim()||'STAȚIUNEA TA').toUpperCase();
+    $('#pvSlogan').textContent=slogan.value.trim()||'Muntele nu iartă improvizația.';
+  }
+  name.addEventListener('input',upd);
+  slogan.addEventListener('input',upd);
+  $$('.theme-btn').forEach(b=>b.addEventListener('click',()=>{
+    $$('.theme-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    $('#poster').dataset.theme=b.dataset.theme;
+  }));
+  let si=0;
+  $('#posterRandom').addEventListener('click',()=>{
+    si=(si+1)%SLOGANS.length;
+    slogan.value=SLOGANS[si];upd();
+  });
+  $('#copyPrompt').addEventListener('click',()=>copyText($('#aiPrompt').textContent.trim()));
+  upd();
+})();
+
+</script>
+</body>
+</html>
